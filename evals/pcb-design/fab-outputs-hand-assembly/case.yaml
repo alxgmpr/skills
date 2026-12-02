@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fab-outputs-hand-assembly
+expected_outcome: |
+  Runs an ERC/DRC gate that stops only on errors, plots gerbers (all 4 copper layers, paste, silk, mask, Edge.Cuts) and Excellon drill files, and zips them for upload, with no JLC BOM, no CPL/placement file and no paste stripping, then reports in a few lines.
+context:
+  scaffold_script: place-files.sh

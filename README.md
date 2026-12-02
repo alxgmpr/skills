@@ -4,6 +4,7 @@ Agent skills in the open [SKILL.md](https://agentskills.io) format.
 
 | Skill | What it does |
 |---|---|
+| [pcb-design](skills/pcb-design/SKILL.md) | End-to-end KiCad board design: datasheet-driven schematic, placement and routing (netlist-to-board generator, Freerouting import), RF feed and via fence, silkscreen pass, review, and bare-PCB + stencil fab outputs with a DigiKey BOM. |
 | [unifi-repair](skills/unifi-repair/SKILL.md) | Board-level repair and diagnostics for Ubiquiti UniFi hardware: annotated board photos, interactive bench worksheets, DigiKey part lookups, console and boot-log diagnostics. |
 
 ## Install
@@ -19,6 +20,15 @@ Add `-s unifi-repair` to pick one skill, `-a <agent>` to pick the agent, `-g` to
 - [uv](https://docs.astral.sh/uv/) to run the bundled Python scripts (`annotate.py` pulls in Pillow on its own; `dk.py` is stdlib only).
 - For DigiKey lookups: a DigiKey production API app, with `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET` in the environment or in `~/.config/secrets.env`.
 - The device notes and bench assumptions come from one person's repairs. Treat `references/devices.md` as a starting point and add your own units.
+
+## pcb-design requirements
+
+- KiCad nightly (10.x) with `kicad-cli` on PATH. The scripts read and write the KiCad 10 board format.
+- [uv](https://docs.astral.sh/uv/) for the bundled Python scripts (all stdlib).
+- Java and a [Freerouting](https://github.com/freerouting/freerouting) jar for autorouting (the skill assumes `~/tools/freerouting/freerouting-2.3.0.jar`).
+- DigiKey API credentials as for unifi-repair.
+- The house style comes from one person's boards. Edit `references/house-style.md` to make it yours.
+- The evals stage a private board from a local checkout (`EFR32MG21_CARRIER`), so they only run where that repo exists.
 
 ## Repo layout
 

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rf-antenna-fence-target
+expected_outcome: |
+  Identifies the antenna feed as the U.FL J7 path (U1 pin 12 -> C30/L30/C31 -> J7), not the J3 SMA core-rail monitor, says so by refdes, checks that KiCad is not holding the project before editing the board file, and reports or adjusts the GND via fence as tight regular rows (about 0.5 mm pitch, close to the trace) without putting vias in SMD ground pads.
+context:
+  scaffold_script: place-files.sh

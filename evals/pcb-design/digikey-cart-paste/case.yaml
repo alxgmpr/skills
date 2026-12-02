@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: digikey-cart-paste
+expected_outcome: |
+  Prints DigiKey bulk-add lines (quantity, DigiKey part number, refs) from fab/efr32-carrier-bom-digikey.csv for the full 5-board quantities, with rows sharing a DigiKey part number merged, and nothing else of substance.
+context:
+  scaffold_script: place-files.sh
