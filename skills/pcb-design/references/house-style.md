@@ -42,6 +42,8 @@ These are the user's standing preferences. Each one came from a correction on a 
 
 ## Routing
 
+- **One GND fill for all GND layers.** Use a single zone on net GND with every GND layer in it (`(layers "F.Cu" "In1.Cu" "B.Cu")`, plus In2 when In2 is GND). Don't make a separate GND zone per layer. Settings that worked: `connect_pads thru_hole_only` (clearance 0.2), min width 0.2, thermal gap and bridge 0.3, hatch edge 0.5. Power islands on In2 are their own higher-priority zones, and the shared GND zone fills around them.
+- **Tie the layers with KiCad's Via Stitching generator, not hand-placed vias.** Use one `via_stitch` group on GND over the board outline inset 0.3 mm, Poisson layout, 1.5 mm pitch, 0.5/0.25 vias. It skips pads, tracks and keepouts by itself. Keep it out of the RF fence area, either through exclusions or by removing those vias, because the fence has its own regular rows.
 - Connect GND through pours and planes. Don't route GND tracks, and never put GND vias beside pads. ("99% of the time it's better to just connect to a pour.") If signals box a pad in, tell the user; they fix it by hand.
 - Use thermal reliefs on PTH pads only. SMD pads, including solder jumpers, connect solid. Add no footprint-level thermal overrides.
 - No 90° corners. Use 45° jogs only.

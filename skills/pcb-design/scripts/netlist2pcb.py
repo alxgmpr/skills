@@ -16,8 +16,12 @@ touched the board in KiCad, their saved file is the baseline: edit it, never reg
                 board saved once from KiCad with the right layer count, or a sibling board.
                 Its footprints/tracks/vias/zones/graphics are dropped.
   --outline     rectangle on Edge.Cuts (mm). Omit to keep nothing (draw it in KiCad).
-  --zone        pour over the outline, e.g. GND:In1.Cu GND:F.Cu GND:B.Cu +3V3:In2.Cu. Pads connect
-                solid for SMD and with thermal reliefs for PTH only (connect_pads thru_hole_only).
+  --zone        pour over the outline, NET:LAYER[,LAYER...]; e.g. --zone GND:F.Cu,In1.Cu,B.Cu.
+                All layers of one net become ONE multi-layer zone (house style: a single GND fill on
+                every GND layer, never one zone per layer). Non-GND zones get a higher priority, so a
+                power zone on a shared GND layer cuts its island out of the GND fill (draw its real
+                outline in KiCad). Pads connect solid for SMD and with reliefs for PTH only.
+                Then add KiCad's Via Stitching (Poisson, 1.5 mm, 0.5/0.25) on GND in the UI.
   --lib         extra footprint library (project libs come from ./fp-lib-table automatically).
 
 Then: kicad-cli pcb drc --refill-zones --save-board OUT.kicad_pcb (fills zones; project files
@@ -117,10 +121,11 @@ def read_netlist(path):
         sp = c.find("sheetpath")
         comps[c.get("ref")] = dict(
             value=c.findtext("value") or "", fp=c.findtext("footprint") or "",
-            desc=c.findtext("description") or "", props=props,
+            desc=c.findtext("description") or "", props=props, datasheet=c.findtext("datasheet") or "",
             path=(sp.get("tstamps") if sp is not None else "/") + (c.findtext("tstamps") or "").split()[0],
             sheetname=props.get("Sheetname", ""), sheetfile=props.get("Sheetfile", ""),
-            dnp="dnp" in props, exclude_board="exclude_from_board" in props)
+            dnp="dnp" in props, exclude_board="exclude_from_board" in props,
+            exclude_bom="exclude_from_bom" in props, exclude_pos="exclude_from_pos_files" in props)
     for n in root.find("nets"):
         nm = n.get("name")
         if nm.startswith(("unconnected-(", "Net-(")):
@@ -160,15 +165,18 @@ def instance(ref, c, place, padnet, dirs):
     out.append(f'(property "Value" {q(c["value"])} (at 0 0 {ta}) (layer "{fab}") (hide yes) (uuid {q(U(ref, "pval"))}) '
                f"(effects (font (size 0.6 0.6) (thickness 0.1)){mir}))")
     for k in ["Datasheet", "Description"] + [k for k in ("Manufacturer", "MPN", "DigiKey PN", "LCSC") if k in c["props"]]:
-        v = c["desc"] if k == "Description" else c["props"].get(k, "")
+        v = {"Description": c["desc"], "Datasheet": c["datasheet"]}.get(k, c["props"].get(k, ""))
         out.append(f'(property {q(k)} {q(v)} (at 0 0 0) (layer "{fab}") (hide yes) (uuid {q(U(ref, "p", k))}) '
                    f"(effects (font (size 1 1) (thickness 0.15)){mir}))")
     out.append(f'(path {q(c["path"])})')
     out.append(f'(sheetname {q(c["sheetname"])}) (sheetfile {q(c["sheetfile"])})')
     attr = first(t, "attr")
     a = [str(v) for v in attr[1:]] if attr else []
-    if c["dnp"] and "dnp" not in a:
-        a.append("dnp")
+    for flag, want in (("dnp", c["dnp"]), ("exclude_from_bom", c["exclude_bom"]), ("exclude_from_pos_files", c["exclude_pos"])):
+        if want and flag not in a:
+            a.append(flag)
+        elif not want and flag in a:
+            a.remove(flag)
     if a:
         out.append("(attr " + " ".join(a) + ")")
     missing = []
@@ -195,11 +203,13 @@ def instance(ref, c, place, padnet, dirs):
     return "\n".join(out) + ")", missing
 
 
-def zone(net, layer, x0, y0, w, h):
+def zone(net, layers, x0, y0, w, h, priority=0):
     pts = " ".join(f"(xy {fmt(px)} {fmt(py)})" for px, py in [(x0, y0), (x0 + w, y0), (x0 + w, y0 + h), (x0, y0 + h)])
-    return (f"(zone (net {q(net)}) (layer {q(layer)}) (uuid {q(U('zone', net, layer))}) (hatch edge 0.5) "
+    lay = f"(layer {q(layers[0])})" if len(layers) == 1 else "(layers " + " ".join(q(l) for l in layers) + ")"
+    pri = f" (priority {priority})" if priority else ""
+    return (f"(zone (net {q(net)}) {lay} (uuid {q(U('zone', net, *layers))}) (hatch edge 0.5){pri} "
             f"(connect_pads thru_hole_only (clearance 0.2)) (min_thickness 0.2) (filled_areas_thickness no) "
-            f"(fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3) (island_removal_mode 1)) "
+            f"(fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3) (island_removal_mode 0)) "
             f"(polygon (pts {pts})))")
 
 
@@ -238,11 +248,16 @@ def build(args):
         if missing:
             warn.append(f"{ref}: pads with no net in the netlist: {','.join(missing)}")
         body.append(fp)
+    zones = {}  # net -> layers, merged so each net is one zone
     for z in opt("--zone"):
-        net, layer = z.rsplit(":", 1)
-        if not outline:
-            sys.exit("--zone needs --outline")
-        body.append(zone(net, layer, x0, y0, w, h))
+        net, lays = z.rsplit(":", 1)
+        for l in lays.split(","):
+            if l not in zones.setdefault(net, []):
+                zones[net].append(l)
+    if zones and not outline:
+        sys.exit("--zone needs --outline")
+    for net, lays in zones.items():
+        body.append(zone(net, lays, x0, y0, w, h, priority=0 if net == "GND" else 1))
 
     text = "(kicad_pcb\n" + "\n".join("\t" + dump(e, 1) for e in keep) + "\n\t" + "\n\t".join(body) + "\n)\n"
     assert balanced(text), "unbalanced output"
