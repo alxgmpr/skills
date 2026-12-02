@@ -10,7 +10,7 @@ The user designs small boards (chip carriers, breakouts, fault-injection targets
 ## Rules that were each corrected at least once
 
 1. **Project decisions win.** Read the project memory and the project's `fab/ASSEMBLY.md` before any workflow, including another skill's. Something already decided (fab model, quantities, accepted warnings, accepted overlaps) isn't asked again or flagged again. Only errors block. New warnings get one line; warnings the project has already accepted aren't mentioned.
-2. **Bare PCB + stencil, hand assembly.** Unless the project says otherwise: no fab BOM, no CPL, no LCSC questions. Paste goes on **every** SMD pad, DNP included. Parts come from DigiKey.
+2. **Fab model is a per-board decision.** Bare PCB + stencil with hand assembly is the usual one: no fab BOM, no CPL, no LCSC questions, paste on **every** SMD pad (DNP included), parts from DigiKey. Some boards are assembled at JLC (PCBA) instead. Ask once at intake if the project doesn't say, record it, and follow `references/fab.md` for that model.
 3. **GND goes through pours and planes.** No GND tracks, and never GND vias beside pads. If a pad is boxed in, tell the user; don't add a via.
 4. **Thermal reliefs on PTH only.** SMD connects solid (`connect_pads thru_hole_only`), with no per-footprint overrides.
 5. **45° only.** No 90° corners. Default track 0.2 mm (0.1 was too thin).
@@ -28,10 +28,10 @@ The full style, with numbers, is in `references/house-style.md`. Read it before 
 
 | Phase | Do | Load |
 |---|---|---|
-| 0. Intake | Restate the purpose and constraints. Confirm once: layer count, fab model (default above), board quantity, assembly side(s). Put vendor PDFs in `ref/` (gitignored). For a sibling board, read the sibling's schematic, board, `fab/` and BOM CSV first, and reuse parts and placement. Record the decisions in project memory. | |
+| 0. Intake | Restate the purpose and constraints. Confirm once: layer count, fab model (bare + stencil, or JLC PCBA), board quantity, assembly side(s). Put vendor PDFs in `ref/` (gitignored). For a sibling board, read the sibling's schematic, board, `fab/` and BOM CSV first, and reuse parts and placement. Record the decisions in project memory. | |
 | 1. Parts | Pinout, package and land pattern from the datasheet, cited. Price and stock with `scripts/dk.py` (per-package stock). Reuse sibling-board part numbers and consolidate values. Get the user's sign-off on the part plan. | kicad-bom for depth |
 | 2. Schematic | Hierarchical by concern; power north, GND south, west→east; wires over labels; no-connect flags; `MPN`/`Manufacturer` on every part. ERC clean, plus a netlist diff after restructures. | kicad-schematic, konnect |
-| 3. Board setup | Stackup (the fab's named stackup), netclasses (house-style table), `.kicad_dru` (edge, edge connectors, RF pour gap, spokes), zones (In1 GND solid). | `references/kicad-tooling.md` |
+| 3. Board setup | Stackup (the fab's named stackup), netclasses (house-style table), `.kicad_dru` (edge, edge connectors, RF pour gap, spokes), zones (In1 GND solid; In2 GND with power islands cut in, or the whole supply). | `references/kicad-tooling.md` |
 | 4. Placement | Fixed parts first (connectors, holes, RF connector). Then the IC, its decoupling, crystals and the RF match. Aligned rows, mirrored pairs, headers in chip-pin order. First board: `scripts/netlist2pcb.py`. | layout-placement |
 | 5. Routing | Hand pre-route the critical nets (locked), Freerouting for the rest, `ses2pcb.py --skip-net GND`. If a dense fan-out fails twice, offer the user hand-routing; don't build a router. | `references/kicad-tooling.md` |
 | 6. RF | Feed width from the fab calculator, its own netclass, named nets, via fence, pour-gap rule. | house-style § RF |
@@ -54,7 +54,7 @@ All Python is stdlib-only. Run it with `uv run --no-project python -I scripts/<x
 | `sexpr.py` | s-expression parse/dump/balance check for scripted edits. |
 | `kicad-guard.sh [dir] [--wait]` | Is KiCad holding this project? Wait until it isn't. |
 
-Keep board-specific generator scripts in the project (`tools/`) rather than the scratchpad, so the next session can edit them instead of rewriting them. Two boards in a row lost their generators at cleanup.
+Board-specific generator and routing scripts are never committed. Keep them in the project's `tools/` folder, gitignored, rather than in the scratchpad, so a later session can edit them instead of rewriting them (two boards in a row lost theirs at cleanup). They aren't deleted at cleanup. Say they're there in the final report.
 
 ## Finishing a pass
 

@@ -156,7 +156,7 @@ def instance(ref, c, place, padnet, dirs):
     if side == "B":
         ry = -ry
     out.append(f'(property "Reference" {q(ref)} (at {fmt(rx)} {fmt(ry)} {ta}) (layer "{silk}") (uuid {q(U(ref, "pref"))}) '
-               f"(effects (font (size 0.8 0.8) (thickness 0.15)){mir}))")
+               f"(effects (font (face \"Obel Mono Black\") (size 0.8 0.8) (thickness 0.16) (bold yes)){mir}))")
     out.append(f'(property "Value" {q(c["value"])} (at 0 0 {ta}) (layer "{fab}") (hide yes) (uuid {q(U(ref, "pval"))}) '
                f"(effects (font (size 0.6 0.6) (thickness 0.1)){mir}))")
     for k in ["Datasheet", "Description"] + [k for k in ("Manufacturer", "MPN", "DigiKey PN", "LCSC") if k in c["props"]]:

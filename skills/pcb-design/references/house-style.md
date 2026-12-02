@@ -31,7 +31,7 @@ These are the user's standing preferences. Each one came from a correction on a 
 | RF | fab impedance-calculator width | 0.15 | 0.45 / 0.2 |
 
 - 0.1 mm traces were rejected as too thin. Below 0.2 mm, use 0.15 only to escape fine-pitch pads.
-- On 4 layers: In1 is solid GND, In2 is the main supply, and signals go on the outer layers.
+- On 4 layers: In1 is solid GND. In2 is often GND too, with power cut into it as islands: higher-priority zones for each rail (for example +3V3 under the regulator and the IC's supply pins), with the GND pour filling around them. Some boards make all of In2 the main supply. Choose per board and record it. Signals go on the outer layers. Don't route signals across a split in In2 when In1 isn't directly under them.
 - Board-edge connectors (USB-C, edge SMA) get a `.kicad_dru` rule that lets their pads sit at the edge. Don't move them inward to silence DRC.
 
 ## Placement
@@ -57,7 +57,7 @@ These are the user's standing preferences. Each one came from a correction on a 
 
 ## Silkscreen
 
-- Font: Obel Mono Black, bold. Thin-stroke `line_width` DRC warnings from TrueType text are accepted, so don't raise them.
+- Font on **every** board: Obel Mono Black, bold, for all silk text (refdes, labels, title block). Thin-stroke `line_width` DRC warnings from TrueType text are accepted, so don't raise them.
 - All text reads in one direction (horizontal). The exception is a mirrored pair that has no horizontal room.
 - Mirror labels about the board centreline wherever the parts are mirrored.
 - Keep normal character aspect. Squashed text (for example 1.0 × 0.7) was rejected. If text doesn't fit, it gets smaller, not narrower.

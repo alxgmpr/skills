@@ -8,7 +8,15 @@ Unless the project says otherwise, the fab (JLCPCB) makes the **bare board and t
 - Plot paste as-is. **The stencil puts paste on every SMD pad, DNP pads included, on purpose.** Don't strip DNP pads from paste, and don't flag paste-on-DNP.
 - Basic vs extended JLC parts doesn't matter. An LCSC field can stay in the schematic but isn't required.
 
-Confirm this model once at project start and record it in project memory. After that, don't ask again.
+Confirm the model once at project start and record it in project memory. After that, don't ask again.
+
+## Alternative: JLC PCBA
+
+Use this only when the project records that the board is assembled at JLC. Then the JLC outputs are wanted:
+- Every assembled part needs an `LCSC` field. Check stock and Basic vs Extended through the JLC/LCSC parts API, and prefer Basic parts (Extended ones carry a setup fee per unique part). Parts JLC can't place, such as hand-solder connectors, are marked DNP for assembly and listed for the user.
+- Generate the JLC BOM (`Comment,Designator,Footprint,LCSC`) and CPL (`Designator,Mid X,Mid Y,Layer,Rotation`) with kicad-cli (`pcb export pos --format csv --units mm --side both`). Check the rotation offsets of polarized parts (diodes, ICs, crystals, connectors) against JLC's preview, because KiCad and JLC disagree on some footprints. Record any corrections in the project.
+- DNP parts are excluded from the BOM and CPL. Paste on DNP pads is still fine.
+- Hand-solder or DigiKey-only parts still go in a DigiKey CSV.
 
 ## Fab outputs
 
@@ -54,4 +62,4 @@ Keep it short. Sections:
 
 ## Git
 
-Each board is its own **private** GitHub repo, named after the full part (for example `efr32mg21-carrier`, not `efr32-carrier`). Gitignore `.history/`, `*.kicad_prl`, `*.lck`, `*-backups/`, `fp-info-cache`, `_autosave-*`, `ref/` (vendor PDFs) and `.DS_Store`. Commit fab outputs and docs with the design change that produced them.
+Each board is its own **private** GitHub repo, named after the full part (for example `efr32mg21-carrier`, not `efr32-carrier`). Gitignore `.history/`, `*.kicad_prl`, `*.lck`, `*-backups/`, `fp-info-cache`, `_autosave-*`, `ref/` (vendor PDFs), `tools/` (generator scripts, kept locally and never committed) and `.DS_Store`. Commit fab outputs and docs with the design change that produced them.
