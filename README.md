@@ -6,6 +6,7 @@ Agent skills in the open [SKILL.md](https://agentskills.io) format.
 |---|---|
 | [pcb-design](skills/pcb-design/SKILL.md) | End-to-end KiCad board design: datasheet-driven schematic, placement and routing (netlist-to-board generator, Freerouting import), RF feed and via fence, silkscreen pass, review, and bare-PCB + stencil fab outputs with a DigiKey BOM. |
 | [unifi-repair](skills/unifi-repair/SKILL.md) | Board-level repair and diagnostics for Ubiquiti UniFi hardware: annotated board photos, interactive bench worksheets, DigiKey part lookups, console and boot-log diagnostics. |
+| [unifi-protect-ssh](skills/unifi-protect-ssh/SKILL.md) | Turn SSH on and back off for UniFi Protect cameras and other Protect devices through the console's Protect API, reach them across a firewalled camera VLAN, and read their logs. |
 
 ## Install
 
@@ -20,6 +21,12 @@ Add `-s unifi-repair` to pick one skill, `-a <agent>` to pick the agent, `-g` to
 - [uv](https://docs.astral.sh/uv/) to run the bundled Python scripts (`annotate.py` pulls in Pillow on its own; `dk.py` is stdlib only).
 - For DigiKey lookups: a DigiKey production API app, with `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET` in the environment or in `~/.config/secrets.env`.
 - The device notes and bench assumptions come from one person's repairs. Treat `references/devices.md` as a starting point and add your own units.
+
+## unifi-protect-ssh requirements
+
+- [uv](https://docs.astral.sh/uv/) to run `scripts/protect_ssh.py` (stdlib only).
+- A UniFi OS console running Protect, and a local admin account on it (`UNIFI_HOST`, `UNIFI_USER`, `UNIFI_PASS` in the environment or `~/.config/secrets.env`).
+- The Protect Recovery Code for the `ubnt` login, and `sshpass` if you want non-interactive logins.
 
 ## pcb-design requirements
 
