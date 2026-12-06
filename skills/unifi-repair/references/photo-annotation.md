@@ -66,3 +66,4 @@ Save finished images in the unit folder (`annotated/` or `photos/`) with a name 
 - Labels placed over the ring they described, and labels with no leader far from their mark.
 - Pin-1 placed by eye. Use a fine grid crop on the package corner and look for the dot or notch.
 - If the photo is too blurry or angled to place a pad-level mark, ask for a closer, square-on shot of that area instead of guessing.
+- Phone photos carry an EXIF orientation tag that `annotate.py` ignores, so the grid and marks come out rotated (180° or 90°) relative to what the user sent. Bake the rotation in before gridding: `uv run --with pillow python -I -c "from PIL import Image,ImageOps; im=Image.open('p.jpg'); ImageOps.exif_transpose(im).save('p.jpg',quality=92)"`.

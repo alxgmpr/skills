@@ -9,11 +9,11 @@ Contents: where things are · UDM Pro · UDM Pro SE · U6 Pro · USW-48-PoE · U
 | Folder | Unit(s) | Has |
 |---|---|---|
 | `~/dead-udm` | UDM Pro #1 (lost to torn eMMC pads) | Known-good dumps of all four flash chips, `ch341eeprom` build |
-| `~/udm-pro-repairs` | UDM Pro eBay unit (113-723-10); `new1029/` = second unit (113-723-11) | Boot logs (bad, PHY-removed, good), annotated photos, LCM firmware v2.5.1 backup and v2.5.7 |
+| `~/udm-pro-repairs` | UDM Pro eBay unit (113-723-10); `new1029/` = second unit (113-723-11); `new1113/`, `device1128/` = later units, each with `NOTES.md` | Boot logs (bad, PHY-removed, good), annotated photos, LCM firmware v2.5.1 backup and v2.5.7 |
 | `~/udm-pro-se-repair` | UDM Pro SE | Stress and monitor scripts, monitor log. Contains a private key (`udm_key`): never read or print it |
 | `~/u6-repair` | U6 Pro boards 1-3 | Pinout photo; worksheet pages linked from its notes |
 | `~/usw-48-poe-repair` | USW-48-PoE (non-Pro) | `NOTES.md`, photos, `digikey-bom.csv`, boot logs |
-| `~/usw-48-repair` | USW-Pro-48-PoE | `docs/` reference set with [V]/[I]/[?] tags, blank `measurements.md` |
+| `~/usw-48-pro-poe-repair` (was `~/usw-48-repair`) | USW-Pro-48-PoE units #1 (SN e438834cce82) and #2 | `docs/` reference set with [V]/[I]/[?] tags, `measurements.md`, `dump_test_2.bin` (unit #1) |
 | `~/usw-enterprise-24` | USW-EnterpriseXG-24 | Marked-up photos, `guide/` worksheet |
 | `~/unifi-touchscreens` | LCM coprocessor RE | `protocol.md`, firmware, probe scripts |
 
@@ -34,13 +34,13 @@ Boot-log signatures:
 | Log | Meaning |
 |---|---|
 | `EEPROM Revision ID = 39`, `Device ID = a324`, `DRAM: 4 GiB`, PCIE_0 link to `1b21:1142`, `RTL8370B`, `2 USB Device(s) found` | Healthy board |
-| `I2C Preload Disabled!`, Device ID `0000`, `DRAM: 2 GiB`, `PCIE_n no link`, `No ethernet found`, `Bootstraps / DT / Capabilities Mismatch!` | Straps/preload corrupted by something on a shared net. Was a surge-damaged AR8033 WAN PHY, then a bad joint on its replacement. Not the eMMC or EEPROM |
+| `I2C Preload Disabled!`, Device ID `0000`, `DRAM: 2 GiB`, `PCIE_n no link`, `No ethernet found`, `Bootstraps / DT / Capabilities Mismatch!` | Straps/preload corrupted by something on a shared net. Was a surge-damaged AR8033 WAN PHY, then a bad joint on its replacement. Not the eMMC or EEPROM. Confirm at the U-Boot prompt: `dev_info` prints the reset straps (`I2C Preload status: I2C preload disabled` = strap fault), and `i2c probe` / `i2c md 57 0.2 100` shows the EEPROM still readable (0x78 holds `24 a3 39`) |
 | `Could not attach to PHY`, then `SError ... al_mod_eth ... mdio_read` panic | WAN PHY absent |
 | `2 USB Device(s) found` then `Bad device usb 0`; later `XHCI timeout on event type 33 ... BUG! resetting` in a loop | eMMC dead behind the USB bridge |
 | `bad CRC, using default environment`, `SATA link 0-3 timeout`, `File not found select-image-1` | Benign |
 | Fans 100%, LCD "booting" then "taking too long", no UART at all | SoC never started: DDR or SPI, not eMMC |
 
-Common eBay failures are eMMC (fixable) and WAN surge damage (TVS D1671, magnetics T8, U51). After a clone or a previous owner's config: factory reset.
+Common eBay failures are eMMC (fixable) and WAN surge damage (TVS D1671, magnetics T8, U51). D1671 and the LAN-side D21 are marked "BE0L" = AOS AOZ8328DI (DFN-10 3x2, pass-through, GND on pins 3, 8 and the centre tabs; [V] from the AOS marking key). It is not stocked at distributors; the MCC ESDLC3304P9 is a pin-compatible substitute. T8 = mTek G24103SKG, 24-pin SOP, 1:1 GbE, 1500 Vrms; not stocked. After a clone or a previous owner's config: factory reset.
 
 ## UDM Pro SE
 
@@ -73,7 +73,7 @@ The Pro's notes do not apply to this model.
 
 ## USW-Pro-48-PoE (Broadcom)
 
-Reference set in `~/usw-48-repair/docs/` (hardware overview, power architecture, PoE subsystem, boot and flash, measurements log). Console 115200 8N1 3.3 V; a second header carries the PoE MCU link at 19200. PSE chips BCM59111/59121. `mtdparts=spi1.0:1920k(u-boot),64k(u-boot-env),64k(shmoo),31168k(kernel0),31232k(kernel1),1024k(cfg),64k(EEPROM)`.
+Reference set in `~/usw-48-pro-poe-repair/docs/` (hardware overview, power architecture, PoE subsystem, boot and flash, measurements log). Console 115200 8N1 3.3 V; a second header carries the PoE MCU link at 19200. PSE chips BCM59111/59121. `mtdparts=spi1.0:1920k(u-boot),64k(u-boot-env),64k(shmoo),31168k(kernel0),31232k(kernel1),1024k(cfg),64k(EEPROM)`.
 
 ## USW-EnterpriseXG-24 (board 11-03112-06)
 
