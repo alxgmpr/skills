@@ -1,6 +1,6 @@
 ---
 name: pcb-design
-description: End-to-end KiCad board design in the user's house style - requirements and datasheets, parts from DigiKey, hierarchical schematic, board setup, placement, routing, RF feed and via fence, silkscreen pass, design review, and bare-PCB + stencil fab outputs with a DigiKey BOM and ASSEMBLY.md. Use whenever the user starts a new board (carrier, breakout, target, adapter), works in a folder with a .kicad_pro, asks for a layout, routing, untangle, silk, or RF pass, a layout grade, "is it fab ready", JLC gerbers or fab outputs, a DigiKey BOM or cart paste, or a sibling of an existing board, even if they don't say "pcb-design". Its rules override generic kicad-* skill defaults; load those skills for mechanics.
+description: End-to-end KiCad board design in the user's house style - requirements and datasheets, parts from DigiKey, hierarchical schematic, board setup, placement, routing, RF feed and via fence, silkscreen pass, design review, and bare-PCB + stencil fab outputs with a DigiKey BOM and ASSEMBLY.md. Use whenever the user starts a new board (carrier, breakout, target, adapter), works in a folder with a .kicad_pro, asks for a layout, routing, untangle, silk, or RF pass, a layout grade, "is it fab ready", JLC gerbers or fab outputs, a DigiKey BOM or cart paste, or a sibling of an existing board, even if they don't say "pcb-design". Its rules override generic kicad-* skill defaults. Mechanics are in its own references/kicad-tooling.md; load a kicad-* or konnect skill only for a mechanic that file doesn't cover.
 ---
 
 # PCB design
@@ -19,10 +19,12 @@ The user designs small boards (chip carriers, breakouts, fault-injection targets
 8. **Tight, regular RF fence**, and an RF trace width from the fab's impedance calculator.
 9. **REV letter bumps only after a fab order.**
 10. **Datasheet, not memory**, for pinouts and land patterns, with a citation. Ask for vendor PDFs straight away, because vendor sites block downloads.
-11. **No ferrite beads.** Use a 0R in that position.
+11. **Minimal ferrite beads**, only where an app note shows one and it can be validated; otherwise a 0R in that position.
 12. **Answer in the shape asked.** Asked for a paste format, give the paste format and no table.
 
 The full style, with numbers, is in `references/house-style.md`. Read it before a schematic, layout, silk or RF pass.
+
+Tooling (KiCad open or closed, Konnect vs direct edits, scripts, Freerouting) is in `references/kicad-tooling.md`. Read that before loading any other KiCad skill: the generic kicad-* and konnect skills mostly repeat it and cost context for the rest of the session.
 
 ## Flow
 
