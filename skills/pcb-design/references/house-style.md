@@ -17,7 +17,7 @@ These are the user's standing preferences. Each one came from a correction on a 
 - Pin numbers, pitch, exposed-pad size, supply pins and land patterns come from the datasheet, with the table or page cited. Never work from memory. If the vendor site blocks downloads, ask the user for the PDF. PDFs go in `ref/`, which is gitignored.
 - Prefer KiCad's built-in footprints, and their hand-solder variants. Make a custom footprint only when no stock one matches the datasheet land pattern.
 - Every part needs a 3D model. If none exists (some USB-C receptacles), tell the user which file to download. Don't skip it.
-- No ferrite beads, even where an app note shows them. Put a 0R series part (same size as the other isolation parts) in that position, and note the deviation once.
+- Minimal ferrite beads, only where an app note shows them and we can validate. Otherwise put a 0R series part (same size as the other isolation parts) in that position, and note the deviation once.
 - Cost: reuse part numbers from the user's sibling boards' BOM CSVs, and consolidate values (one resistor value where it works, one header strip cut to length).
 - The USB-C receptacle shell goes straight to GND, with no RC network.
 
@@ -64,7 +64,7 @@ These are the user's standing preferences. Each one came from a correction on a 
 - All text reads in one direction (horizontal). The exception is a mirrored pair that has no horizontal room.
 - Mirror labels about the board centreline wherever the parts are mirrored.
 - Keep normal character aspect. Squashed text (for example 1.0 × 0.7) was rejected. If text doesn't fit, it gets smaller, not narrower.
-- No text on vias. Nudge the via or the text. Once the user has accepted a specific overlap, leave it and don't flag it again.
+- No text on vias unless we know that we will use filled + capped vias. Nudge the via or the text. Once the user has accepted a specific overlap, leave it and don't flag it again.
 - Front title block: part/board name, function, `REV <letter>`, author.
 - Debug connectors get a pin legend. A knockout legend whose line pitch matches the connector row pitch works well (`gr_text` with knockout, multiline).
 
