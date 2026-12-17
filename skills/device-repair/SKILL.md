@@ -31,7 +31,8 @@ A new family gets its own `references/<family>/start.md` (unit folders, console 
 
 1. Find the unit. Each physical unit has its own folder which should be the model of the device (shorthand), followed by trailing digits of the SN.
 2. Read what exists before asking or guessing: the folder's `NOTES.md`, any notes or memory your agent keeps for the project, and the family's `start.md` and model file. If a fact might be in an earlier chat (a part number, a pinout, a measurement), search the old sessions before saying it's unknown.
-3. Pin down the symptom and what has been measured so far. Photos and logs the user has saved are in the unit folder; copy photos pasted into chat there too, so the next session has them.
+3. Check the serial tool is available. The user's serial MCP server is enabled per project folder, so a new unit folder may not have it. If it's missing, add it for this folder (for Claude Code: `claude mcp add --transport http --scope local serial-mcp http://127.0.0.1:8082/mcp`, then restart the session) or fall back to pyserial / `picocom`.
+4. Pin down the symptom and what has been measured so far. Photos and logs the user has saved are in the unit folder; copy photos pasted into chat there too, so the next session has them.
 
 ## Working rules
 
