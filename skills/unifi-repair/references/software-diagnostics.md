@@ -25,6 +25,8 @@ Ask before anything that writes: `saveenv`, `sf write/erase`, `mmc write`, `ures
 
 - I2C mux isolation: probe one channel, then re-probe the parent bus (`i2c dev 2; i2c probe; i2c dev 0; i2c probe`). `Timed out waiting for bus` / `mux disconnect error` means that channel hangs the bus; a power cycle is needed to recover.
 - On a board with a dying USB-attached eMMC, `usb reset` can wedge XHCI into a reset loop. Use a single `usb start`.
+- UDM Pro port testing: the eth0-eth7 interfaces always report carrier=1 at 1000 and count no traffic, so ignore them. Use the RTL8370 itself: `swconfig dev switch0 port <n> get link` (real speed/duplex) and `get mib` (FCS, symbol, fragment, collision counters); `set reset_mib` clears a port. LAN n = switch port n-1; WAN RJ45 = eth8 (AR8033). The UDM has `iperf3`. A port that links at 100 instead of 1000 has a fault on a pair only gigabit uses, 4-5 or 7-8, because 100BASE-TX runs on 1-2 and 3-6 (magnetics, ESD diode, jack, or the switch's own driver for that pair). On device-e8d's WAN the PHY cable test flagged 3-6 and 4-5, and a new T8 fixed it; see `devices.md`.
+- Reading a locked UDM Pro's logs and config without its password (before a factory reset): at the U-Boot prompt run `setenv bootargsextra init=/bin/sh; boot`, with no `saveenv`, so it applies to one boot only. The initramfs still sets up the overlay root, `/var/log` (persistent, months of history), and `/persistent`, then drops to a root shell. Remount `/`, `/var/log`, `/persistent` and `/mnt/.rwfs` read-only first. Useful files: `/var/log/boot/` (one file per boot, so it shows gaps), the tail of `kern.log`/`messages` (when and how it died), `wan-diag-port.log*` (per-port carrier flaps), `/data/udapi-config/ubios-udapi-server/udhcpc-ip.ethN` (which ports were ever WANs), and `/sys/fs/pstore`. Power-cycle to leave.
 - Booting the alternate firmware bank from RAM tests the other image with no flash write (Realtek switches): `sf probe 0; sf read 0x81000000 <bank_offset> <size>; iminfo 0x81000000; bootm 0x81000000`.
 
 ## Boot-log triage
@@ -42,7 +44,7 @@ General reading:
 ## SSH on UniFi OS consoles (UDM Pro / SE)
 
 - LAN side only: `root@192.168.1.1` (default password `ui` before setup; afterwards set under Settings → Control Plane → Console → SSH). The WAN port drops SSH unless a WAN→Gateway TCP/22 rule exists on the unit.
-- The user installs a key once (`ssh-copy-id -i <pubkey> root@<ip>`); you then use `ssh -o BatchMode=yes`. Password SSH also trips PAM rate limits under repeated logins. Remove the key from `authorized_keys` at the end and confirm login is refused.
+- Make a new key for each device (`ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519_<unit>-<date>`), never an existing one, and install it yourself: append it to `/root/.ssh/authorized_keys` from a root serial shell, or with the factory-default login. Then use `ssh -i <key> -o IdentitiesOnly=yes -o BatchMode=yes`. Password SSH also trips PAM rate limits under repeated logins. Remove the key from `authorized_keys` at the end, confirm login is refused, and delete the local key pair.
 - First look:
   ```
   ubnt-device-info summary
