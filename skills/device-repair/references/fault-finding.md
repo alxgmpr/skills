@@ -21,7 +21,7 @@ Methods that worked on these boards, and the traps that cost time. Device-specif
 4. **Don't call the remainder healthy by rule of thumb.** After a removal, compare what's left against the twin rail again.
 5. **Two nets shorted to each other and to ground with every cap off** points inside the IC they both feed (SoC, switch chip). Check the decoupling caps under the IC on the other side before concluding that.
 
-Voltage injection needs a current-limited supply. the user's supply has no working limit, so plan isolation by lifting. If injection comes up anyway, the low-risk form is 1.0 V or less (below anything's rating on a logic rail), checked on the meter before connecting, and millivolt-drop tracing: black probe on the injection pad, red on each rail pad, the most negative reading is nearest the short. Don't suggest it for PoE-side or primary-side nets.
+Voltage injection needs a current-limited supply; the user's bench supply is CC/CV, so it's available. Set the limit before connecting. The low-risk form is 1.0 V or less (below anything's rating on a logic rail), checked on the meter before connecting, and millivolt-drop tracing: black probe on the injection pad, red on each rail pad, the most negative reading is nearest the short. Don't suggest it for PoE-side or primary-side nets.
 
 In-circuit readings lie in predictable ways: a FET's drain-source "short" may be the transformer primary plus the sense resistor in parallel; a low reading across a cap is the whole rail. Before blaming a part, work out what else is across those two points, or lift one end.
 
@@ -51,7 +51,7 @@ First power for a PoE device is a real 802.3af/at port (the PSE classifies and c
 - An active-clamp forward controller (UCC2897A) implies a P-channel clamp FET somewhere, often on the underside. Check the datasheet's typical application before listing parts.
 - Never back-feed the secondary (the 12 V header) to "test the logic" with the converter's sync FETs fitted; it destroyed both.
 - After a shorted primary FET, check the sync FETs, the sense resistors, and the gate-drive path before powering.
-- Planned powered check when a current-limited source is available: primary FET removed, controller VDD and the empty gate pad observed. Without one, stay unpowered.
+- Powered check on the current-limited bench supply: primary FET removed, controller VDD and the empty gate pad observed.
 
 ## Surge damage on an Ethernet port (UDM Pro WAN and similar)
 
