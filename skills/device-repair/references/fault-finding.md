@@ -1,6 +1,6 @@
 # Hardware fault-finding methods
 
-Methods that worked on these boards, and the traps that cost time. Device-specific facts are in `devices.md`.
+Methods that worked on these boards, and the traps that cost time. Device-specific facts are in the family folders (`unifi/`, ...).
 
 ## Reading the first symptoms
 

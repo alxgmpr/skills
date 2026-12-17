@@ -10,7 +10,7 @@
    - `pdftotext -layout part.pdf - | grep -E 'BVDSS|RDS|Qg|VGS'` for a quick spec pull; Read the PDF pages for pinout drawings.
 4. Tag the identification [V] (marking matches a datasheet marking table), [I] (inferred from circuit position), or [?].
 
-Marking notes collected so far are in `references/devices.md`.
+Marking notes collected so far are in `references/markings.md`.
 
 ## DigiKey API
 

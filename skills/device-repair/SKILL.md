@@ -1,11 +1,19 @@
 ---
-name: unifi-repair
-description: Board-level repair and diagnostics for Ubiquiti UniFi hardware (UDM Pro / SE, U6 and other APs, USW switches, PoE front ends, LCM touchscreens). Use whenever the user is fixing, probing, or diagnosing a UniFi device at the bench or over a console - a dead or boot-looping unit, a hot chip, a shorted rail, a smoked FET, PoE faults, UART / U-Boot / SSH diagnostics, eMMC or SPI flash work, "unable to retrieve status" style software faults, identifying a part from its marking, or finding a replacement part. Also use when the user sends a board photo and asks where to measure, asks for a test guide / checklist / interactive page for bench testing, asks for a DigiKey part or BOM, or works in a device repair folder (u6-repair, udm-pro-repairs, usw-48-poe-repair, ...), even if they never say "UniFi" or "repair".
+name: device-repair
+description: Board-level repair and diagnostics of electronic devices at the bench or over a console - dead or boot-looping units, hot chips, shorted rails, smoked FETs, PoE faults, surge damage, UART / U-Boot / SSH, eMMC or SPI flash, identifying a part from its marking, finding a replacement on DigiKey, annotating a board photo with where to probe, or building a bench test worksheet. Has a section per device family; UniFi (UDM Pro / SE, U6 APs, USW switches) so far. Use whenever the user is fixing or probing hardware, sends a board photo, or works in a repair folder (udm-pro-repairs, u6-repair, usw-*), even if they never say "repair".
 ---
 
-# UniFi repair
+# Device repair
 
-The user repairs UniFi gear, often bought dead or surge-damaged. They do the hands-on work (meter, hot air, programmer); you plan the measurements, read the results, drive the consoles, find parts, and keep the notes. The four things this skill adds over general knowledge are the bundled tools below and the working rules, which come from corrections given in earlier repairs.
+The user repairs electronics, often bought dead or surge-damaged. They do the hands-on work (meter, hot air, programmer); you plan the measurements, read the results, drive the consoles, find parts, and keep the notes. What this skill adds over general knowledge: the bundled tools, the working rules (from corrections given in earlier repairs), and per-family notes. Read only what the task needs.
+
+## Device families
+
+| Family | Start with |
+|---|---|
+| UniFi (UDM Pro / SE, U6, USW) | `references/unifi/start.md`, then the one model file it points to |
+
+A new family gets its own `references/<family>/start.md` (unit folders, console basics, model index) plus one file per model, and a row here.
 
 ## Tools in this skill
 
@@ -14,14 +22,15 @@ The user repairs UniFi gear, often bought dead or surge-damaged. They do the han
 | Show where to probe on the photo | `scripts/annotate.py` (grid crop to find coordinates, then draw) | `references/photo-annotation.md` |
 | A guided set of bench measurements with live pass/fail | `assets/bench-worksheet.html`, filled in and opened or published | `references/bench-worksheet.md` |
 | Stock, price, specs, DigiKey part numbers, BOM | `scripts/dk.py` (DigiKey API) | `references/parts-sourcing.md` |
-| UART / U-Boot / SSH / flash / eMMC / LCM work, log signatures | a serial console tool, ssh | `references/software-diagnostics.md` |
+| UART / U-Boot / boot-log triage / SPI flash and EEPROM | a serial console tool | `references/console.md` |
 | Shorted rails, PoE front ends, FET substitution, first power-up | - | `references/fault-finding.md` |
-| What is already known about a model or a specific unit | - | `references/devices.md` |
+| What is already known about a model or a specific unit | - | the family's `start.md` |
+| What a part marking means | - | `references/markings.md` |
 
 ## Start of a session
 
 1. Find the unit. Each physical unit has its own folder which should be the model of the device (shorthand), followed by trailing digits of the SN.
-2. Read what exists before asking or guessing: the folder's `NOTES.md`, any notes or memory your agent keeps for the project, and the model's section in `references/devices.md`. If a fact might be in an earlier chat (a part number, a pinout, a measurement), search the old sessions before saying it's unknown.
+2. Read what exists before asking or guessing: the folder's `NOTES.md`, any notes or memory your agent keeps for the project, and the family's `start.md` and model file. If a fact might be in an earlier chat (a part number, a pinout, a measurement), search the old sessions before saying it's unknown.
 3. Pin down the symptom and what has been measured so far. Photos and logs the user has saved are in the unit folder; copy photos pasted into chat there too, so the next session has them.
 
 ## Working rules
@@ -50,7 +59,7 @@ Keep `NOTES.md` in the unit folder current as you go, since the next session sta
 - Dated entries: symptom, readings, what was removed or fitted, what that ruled in or out, next step.
 - Parts currently off the board, and where they are.
 
-If your agent has persistent memory, use it only for things that outlast the unit: a preference, a model-level fact, where a reference lives. Unit status belongs in `NOTES.md`. When a repair teaches something reusable about a model or a method, add it to `references/devices.md` or the relevant reference here.
+If your agent has persistent memory, use it only for things that outlast the unit: a preference, a model-level fact, where a reference lives. Unit status belongs in `NOTES.md`. When a repair teaches something reusable about a model or a method, add it to the family's model file, `references/markings.md`, or the relevant generic reference.
 
 ## Cleaning up
 
