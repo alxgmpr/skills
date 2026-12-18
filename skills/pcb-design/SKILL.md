@@ -22,7 +22,7 @@ The user designs small boards (chip carriers, breakouts, fault-injection targets
 11. **Minimal ferrite beads**, only where an app note shows one and it can be validated; otherwise a 0R in that position.
 12. **Answer in the shape asked.** Asked for a paste format, give the paste format and no table.
 
-The full style, with numbers, is in `references/house-style.md`. Read it before a schematic, layout, silk or RF pass.
+The full style, with numbers, is in `references/house-style.md`. Before a pass, read only its section (§ Schematic, § Placement, § Routing, § RF feed, § Silkscreen); the rules above cover the rest.
 
 Tooling (KiCad open or closed, Konnect vs direct edits, scripts, Freerouting) is in `references/kicad-tooling.md`. Read that before loading any other KiCad skill: the generic kicad-* and konnect skills mostly repeat it and cost context for the rest of the session.
 
@@ -33,17 +33,17 @@ The Konnect MCP server is enabled per project folder, so a new board folder may 
 | Phase | Do | Load |
 |---|---|---|
 | 0. Intake | Restate the purpose and constraints. Confirm once: layer count, fab model (bare + stencil, or JLC PCBA), board quantity, assembly side(s). Put vendor PDFs in `ref/` (gitignored). For a sibling board, read the sibling's schematic, board, `fab/` and BOM CSV first, and reuse parts and placement. Record the decisions in project memory. | |
-| 1. Parts | Pinout, package and land pattern from the datasheet, cited. Price and stock with `scripts/dk.py` (per-package stock). Reuse sibling-board part numbers and consolidate values. Get the user's sign-off on the part plan. | kicad-bom for depth |
-| 2. Schematic | Hierarchical by concern; power north, GND south, west→east; wires over labels; no-connect flags; `MPN`/`Manufacturer` on every part. ERC clean, plus a netlist diff after restructures. | kicad-schematic, konnect |
+| 1. Parts | Pinout, package and land pattern from the datasheet, cited. Price and stock with `scripts/dk.py` (per-package stock). Reuse sibling-board part numbers and consolidate values. Get the user's sign-off on the part plan. | |
+| 2. Schematic | Hierarchical by concern; power north, GND south, west→east; wires over labels; no-connect flags; `MPN`/`Manufacturer` on every part. ERC clean, plus a netlist diff after restructures. | `references/kicad-tooling.md` § Schematic |
 | 3. Board setup | Stackup (the fab's named stackup), netclasses (house-style table), `.kicad_dru` (edge, edge connectors, RF pour gap, spokes), zones (In1 GND solid; In2 GND with power islands cut in, or the whole supply). | `references/kicad-tooling.md` |
 | 4. Placement | Fixed parts first (connectors, holes, RF connector). Then the IC, its decoupling, crystals and the RF match. Aligned rows, mirrored pairs, headers in chip-pin order. First board: `scripts/netlist2pcb.py`. | layout-placement |
 | 5. Routing | Hand pre-route the critical nets (locked), Freerouting for the rest, `ses2pcb.py --skip-net GND`. If a dense fan-out fails twice, offer the user hand-routing; don't build a router. | `references/kicad-tooling.md` |
 | 6. RF | Feed width from the fab calculator, its own netclass, named nets, via fence, pour-gap rule. | house-style § RF |
 | 7. Silk | Font, one reading direction, mirrored labels, no text on vias, title block, pin legends. | house-style § Silkscreen |
-| 8. Review | Grade placement and loop inductance (pin-to-cap distance per domain, return paths, RF, crystals), DRC at all severities, the fab's capability check, schematic↔BOM↔board MPN agreement. Fix what the user approves. | kicad-review, kicad-pcb |
+| 8. Review | Grade placement and loop inductance (pin-to-cap distance per domain, return paths, RF, crystals), DRC at all severities, the fab's capability check, schematic↔BOM↔board MPN agreement. Fix what the user approves. | |
 | 9. Fab | the project's fab script, or for a new project `scripts/build-fab.sh` → `fab/<proj>-jlc.zip`; DigiKey CSV; `ASSEMBLY.md` (order, assembly, bring-up); docs PDFs and renders; commit to the board's private repo. | `references/fab.md` |
 
-Phases aren't one-way. The user will say "ok I made some changes" many times. Each time: re-read the board, DRC it, report only what changed or broke, and export if asked.
+Phases aren't one-way. The user will say "ok I made some changes" many times. Each time: re-read the board from disk without pulling the whole `.kicad_pcb` into context (`kicad-cli pcb drc`, `git diff --stat`, grep the footprints or nets in question), report only what changed or broke, and export if asked.
 
 ## Bundled scripts
 
