@@ -26,6 +26,8 @@ The full style, with numbers, is in `references/house-style.md`. Read it before 
 
 Tooling (KiCad open or closed, Konnect vs direct edits, scripts, Freerouting) is in `references/kicad-tooling.md`. Read that before loading any other KiCad skill: the generic kicad-* and konnect skills mostly repeat it and cost context for the rest of the session.
 
+The Konnect MCP server is enabled per project folder, so a new board folder may not have it. If the `mcp__konnect__*` tools are missing and the work needs them, add it for this folder (for Claude Code: `claude mcp add --scope local konnect -- ~/Documents/KiCad/10.0/3rdparty/plugins/com_github_mixelpixx_konnect/bin/konnect`, then restart the session) or use the direct-edit path in `references/kicad-tooling.md`.
+
 ## Flow
 
 | Phase | Do | Load |
