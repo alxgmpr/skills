@@ -29,7 +29,7 @@ A new family gets its own `references/<family>/start.md` (unit folders, console 
 
 ## Start of a session
 
-1. Find the unit. Each physical unit has its own folder which should be the model of the device (shorthand), followed by trailing digits of the SN.
+1. Find the unit. Each physical unit has its own folder named by its full serial number (the family's `start.md` says where to read it and how to write it). A unit whose serial isn't known yet goes in `unknown-<date received>/`; rename the folder as soon as the serial turns up (boot log, label, recovery page) and fix any paths that pointed at the old name. Keep a `README.md` at the repair folder's top level mapping each serial to its received date, board revision, and fault.
 2. Read what exists before asking or guessing: the folder's `NOTES.md`, any notes or memory your agent keeps for the project, and the family's `start.md` and model file. If a fact might be in an earlier chat (a part number, a pinout, a measurement), search the old sessions before saying it's unknown.
 3. Check the serial tool is available. The user's serial MCP server is enabled per project folder, so a new unit folder may not have it. If it's missing, add it for this folder (for Claude Code: `claude mcp add --transport http --scope local serial-mcp http://127.0.0.1:8082/mcp`, then restart the session) or fall back to pyserial / `picocom`.
 4. Pin down the symptom and what has been measured so far. Photos and logs the user has saved are in the unit folder; copy photos pasted into chat there too, so the next session has them.
@@ -55,7 +55,7 @@ These are the corrections that came up more than once. Each has its reason, so a
 
 Keep `NOTES.md` in the unit folder current as you go, since the next session starts from it:
 
-- Board identity (model, silkscreen rev, part number sticker, MAC if relevant).
+- Board identity (model, serial, silkscreen rev, part number sticker, MAC if relevant).
 - Parts table: position, marking, identified part, key specs, replacement, each with [V]/[I]/[?].
 - Dated entries: symptom, readings, what was removed or fitted, what that ruled in or out, next step.
 - Parts currently off the board, and where they are.

@@ -20,7 +20,7 @@ Contents: SSH · port testing · reading a locked unit's logs · "works, then mi
 
 ## Port testing
 
-The eth0-eth7 interfaces always report carrier=1 at 1000 and count no traffic, so ignore them. Use the RTL8370 itself: `swconfig dev switch0 port <n> get link` (real speed/duplex) and `get mib` (FCS, symbol, fragment, collision counters); `set reset_mib` clears a port. LAN n = switch port n-1; WAN RJ45 = eth8 (AR8033). The UDM has `iperf3`. A port that links at 100 instead of 1000 has a fault on a pair only gigabit uses, 4-5 or 7-8, because 100BASE-TX runs on 1-2 and 3-6 (magnetics, ESD diode, jack, or the switch's own driver for that pair). On device-e8d's WAN the PHY cable test flagged 3-6 and 4-5, and a new T8 fixed it; see `udm-pro.md`.
+The eth0-eth7 interfaces always report carrier=1 at 1000 and count no traffic, so ignore them. Use the RTL8370 itself: `swconfig dev switch0 port <n> get link` (real speed/duplex) and `get mib` (FCS, symbol, fragment, collision counters); `set reset_mib` clears a port. LAN n = switch port n-1; WAN RJ45 = eth8 (AR8033). The UDM has `iperf3`. A port that links at 100 instead of 1000 has a fault on a pair only gigabit uses, 4-5 or 7-8, because 100BASE-TX runs on 1-2 and 3-6 (magnetics, ESD diode, jack, or the switch's own driver for that pair). On E43883412E8D's WAN the PHY cable test flagged 3-6 and 4-5, and a new T8 fixed it; see `udm-pro.md`.
 
 ## Reading a locked unit's logs
 
