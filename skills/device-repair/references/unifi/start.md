@@ -22,7 +22,7 @@ UniFi bench notes:
 | Folder | Unit(s) | Has |
 |---|---|---|
 | `~/dead-udm` | UDM Pro #1 (lost to torn eMMC pads) | Known-good dumps of all four flash chips, `ch341eeprom` build |
-| `~/udm-pro-repairs` | UDM Pro eBay unit (113-723-10); `new1029/` = second unit (113-723-11); `new1113/`, `device1128/` (rev 11), `device-e8d/` (113-723-25) = later units, each with `NOTES.md` | Boot logs (bad, PHY-removed, good), annotated photos, LCM firmware v2.5.1 backup and v2.5.7 |
+| `~/udm-pro-repairs` | UDM Pro eBay unit (113-723-10); `new1029/` = second unit (113-723-11); `new1113/`, `device1128/` (rev 11), `device-e8d/` (113-723-25), `device-684/` (113-723-11, LAN surge, RTL8370 shorted 3.3 V) = later units, each with `NOTES.md` | Boot logs (bad, PHY-removed, good), annotated photos, LCM firmware v2.5.1 backup and v2.5.7 |
 | `~/udm-pro-se-repair` | UDM Pro SE | Stress and monitor scripts, monitor log. Contains a private key (`udm_key`): never read or print it |
 | `~/u6-repair` | U6 Pro boards 1-3 | Pinout photo; worksheet pages linked from its notes |
 | `~/usw-48-poe-repair` | USW-48-PoE (non-Pro) | `NOTES.md`, photos, `digikey-bom.csv`, boot logs |

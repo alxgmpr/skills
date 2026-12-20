@@ -7,7 +7,7 @@ Methods that worked on these boards, and the traps that cost time. Device-specif
 | Symptom | What it means | What it doesn't mean |
 |---|---|---|
 | All fans at full speed from power-on | Nothing is controlling them: the SoC never ran its fan code (ADT7475-style controllers default to full) | Not a fan or thermal fault |
-| SoC stays cold, no UART output | Power sequencing, a shorted rail, DDR, or boot flash. Check rails before firmware | Not an eMMC or OS fault (those print U-Boot first) |
+| Fans at full speed + no UART output | A shorted or missing rail first: measure every rail powered (12 V, 5 V, 3.3 V and below). A missing 3.3 V usually takes the lower rails with it via sequencing. Then DDR or boot flash | Not an eMMC or OS fault (those print U-Boot first) |
 | A regulator or PoE controller is hot | It is current-limiting into a short downstream | Rarely the chip itself; find the load first |
 | Mixed/random port LEDs on a switch | LED shift chain never initialised: boot halted early | Not a map of damaged ports |
 | PoE device dead after a storm, sibling units dead too | Ethernet surge: check TVS diodes, magnetics, PHY, PoE front end in that order | |
