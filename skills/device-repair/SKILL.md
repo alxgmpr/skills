@@ -12,6 +12,7 @@ The user repairs electronics, often bought dead or surge-damaged. They do the ha
 | Family | Start with |
 |---|---|
 | UniFi (UDM Pro / SE, U6, USW) | `references/unifi/start.md`, then the one model file it points to |
+| Apple HomePod (gen 1) | `references/homepod/start.md` |
 
 A new family gets its own `references/<family>/start.md` (unit folders, console basics, model index) plus one file per model, and a row here.
 
@@ -21,7 +22,9 @@ A new family gets its own `references/<family>/start.md` (unit folders, console 
 |---|---|---|
 | Show where to probe on the photo | `scripts/annotate.py` (grid crop to find coordinates, then draw) | `references/photo-annotation.md` |
 | A guided set of bench measurements with live pass/fail | `assets/bench-worksheet.html`, filled in and opened or published | `references/bench-worksheet.md` |
-| Stock, price, specs, DigiKey part numbers, BOM | `scripts/dk.py` (DigiKey API) | `references/parts-sourcing.md` |
+| Stock, price, specs, DigiKey part numbers, BOM | `scripts/dk.py` (DigiKey API; `mouser` / `mouser-search` for Mouser) | `references/parts-sourcing.md` |
+| Choosing replacement ceramic caps (MLCC refurb, DC-blocking, decoupling) | - | `references/mlcc-replacement.md` |
+| LCSC CSV exports, eBay / surplus listings | - | `references/parts-sourcing.md` |
 | UART / U-Boot / boot-log triage / SPI flash and EEPROM | a serial console tool | `references/console.md` |
 | Shorted rails, PoE front ends, FET substitution, first power-up | - | `references/fault-finding.md` |
 | What is already known about a model or a specific unit | - | the family's `start.md` |
@@ -40,7 +43,7 @@ These are the corrections that came up more than once. Each has its reason, so a
 
 - **Put it on the photo.** Any instruction that involves touching the board comes with a diagram drawn on the photo the user sent, not a text description. The user rotates the board while probing, so "left pad" or "far end" means nothing; name pads by the silkscreen next to them ("the end toward the 'F50' text") and say how to confirm with the meter when the photo can't settle it ("the pad that reads 0-1Ω to C123+ is the rail side").
 - **Measurements decide.** When a reading contradicts the current theory, drop the theory. Don't keep building on one suspect (a lost resistor, a hot chip) after the numbers point elsewhere. A hot regulator or PoE controller is usually holding a short downstream: find the load before pulling the chip. A useful format is a table of measurements against hypotheses showing which reading separates them.
-- **Mark what is verified.** Tag claims in notes and guides: **[V]** measured or read from a datasheet, **[I]** inferred (from layout, a marking, a typical design), **[?]** unknown. An inference stated as fact ("the P-channel clamp FET") costs the user time when it's wrong. Empty tinned pads are usually DNP, not missing parts.
+- **Mark what is verified.** Tag claims in notes and guides: **[V]** measured or read from a datasheet, **[I]** inferred (from layout, a marking, a typical design), **[?]** unknown. An inference stated as fact ("the P-channel clamp FET", "these caps fail from flex cracking") costs the user time when it's wrong; this includes why a part failed, which stays [?] until the removed part is tested. Empty tinned pads are usually DNP, not missing parts.
 - **Use the bench the user has.** Confirm the equipment once and record it in `NOTES.md`. The bench this skill grew up on: a multimeter, hot air and iron, a CH341A with 1.8 V adapter and SOIC clip, an XGecu T76 programmer (in a Windows VM), USB-UART adapters, a managed UniFi PoE switch, and a CC/CV bench supply up to 60 V (enough for 48–54 V PoE rails) with a working current limit; no scope or thermal camera unless stated. Plan unpowered checks first. For first power after a repair, use the supply with a low current limit set, not improvised limiters (resistor patch cables, bulbs).
 - **Finish the cold checks before power.** Every check listed as "before fitting" or "before power-up" gets a recorded result first. Before a substitute part goes on, map the footprint pads against the substitute's pinout. Skipping these burned two replacement FETs on one board.
 - **Thresholds come from the board.** Take "normal" from a known-good twin (an identical rail, the same part elsewhere on the board, another unit) where one exists, and prefer the diode-mode signature over raw ohms. A generic "above 15Ω is fine" was wrong on a rail whose twin read hundreds.

@@ -23,6 +23,7 @@ uv run python -I scripts/dk.py search "MOSFET N-CH 150V 8-PowerTDFN" --params 'V
 uv run python -I scripts/dk.py search "TVS 58V SMA bidirectional" --limit 20
 ```
 
+- Mouser as a second source: `dk.py mouser MPN ...` (exact) and `dk.py mouser-search "10uF 50V X7R 1206" --grep 1206` (keyword, in-stock unless `--all`). DigiKey "not carried" is common for Murata and TDK MPNs that Mouser does carry, so check both before calling a part unavailable.
 - Credentials: `DIGIKEY_CLIENT_ID` / `DIGIKEY_CLIENT_SECRET` in `~/.config/secrets.env` (production app, client-credentials OAuth). Never print them. `MOUSER_SEARCH_API_KEY` is in the same file for a second source.
 - `search` returns in-stock, non-marketplace parts by default; `--all` lifts that.
 - Under the hood: `POST /v1/oauth2/token`, then `GET /products/v4/search/{mpn}/productdetails` or `POST /products/v4/search/keyword` with headers `X-DIGIKEY-Client-Id`, `Authorization: Bearer`, `X-DIGIKEY-Locale-Site: US`, `X-DIGIKEY-Locale-Currency: USD`. Extend the script if you need another endpoint.
@@ -46,6 +47,8 @@ State the criteria, then show the candidates against them. For a FET:
 - Same footprint **and pinout**. "Standard 5x6" is an assumption until the pad map is checked: before fitting, the user identifies gate, source, and drain pads on the bare footprint with the meter and you compare against the substitute's datasheet drawing. Explain package-name equivalence up front (PG-TDSON-8 = SuperSO8 = PowerPAK SO-8 = DFN5x6 footprint) so the user does not have to ask.
 - When the user says "best fit, highest quality", prefer a major manufacturer (Infineon, TI, onsemi, Vishay) in the identical package.
 
+For ceramic capacitors, see `mlcc-replacement.md` (voltage margin, dielectric, grade, soft termination, part-number decoding).
+
 For transformers and magnetics, match winding arrangement and pin assignment first, then inductance and current; a part with the right voltage and half the current rating is not a substitute. OEM-custom magnetics usually mean a donor board.
 
 ## BOM for ordering
@@ -58,6 +61,19 @@ Digi-Key Part Number,Manufacturer Part Number,Manufacturer,Quantity,Customer Ref
 ```
 
 Quantity is what's needed plus a spare for anything that can die on first power-up. The description carries the key specs, what it replaces, and the spare count. Every line is a real in-stock CT part number from the API, with the stock and unit price repeated in your reply.
+
+## LCSC
+
+The user exports search results from LCSC as CSV (`~/Downloads/LCSCSearchDownload*.csv`) and asks which line is best. Read the CSV; filter on voltage, dielectric and brand. LCSC's attached datasheet is often the maker's whole family catalog (sometimes in Chinese): find the exact part's row in it rather than trusting the listing, and fetch it as a PDF (`datasheet.lcsc.com` links work with curl). LCSC carries some parts DigiKey and Mouser are out of, e.g. TDK automotive MLCCs under TDK's new ordering codes. Shipping to the US takes a week or two plus possible tariffs, so weigh a second order against a slightly lesser part in the DigiKey cart.
+
+## Surplus and eBay
+
+Fine for parts the distributors are out of, with checks:
+
+- Prefer US surplus resellers that resell distributor overstock (their feedback mentions DigiKey/Mouser/Arrow reels; titles copy the DigiKey description format). Returns and a US location matter.
+- MLCCs and many small passives carry no marking: once off the tape they can't be identified. Buy only listings showing a sealed maker or distributor label with the exact MPN; ask the seller for a photo of the label with lot/date code if the photo is generic. Skip loose or plain-bagged parts.
+- On arrival: check the label MPN, and meter capacitance or resistance on a couple of pieces.
+- The listing's "Brand" field is often the seller's name; it doesn't mean a relabel.
 
 ## Donor route
 

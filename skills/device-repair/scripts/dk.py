@@ -3,6 +3,10 @@
   uv run python -I dk.py pn MPN [MPN ...]                 exact part: stock, price, DigiKey part numbers, specs
   uv run python -I dk.py search "MOSFET N-CH 150V 8-PowerTDFN" [--all] [--limit 50] [--params REGEX]
                                                           keyword search; in-stock, non-marketplace unless --all
+  uv run python -I dk.py mouser MPN [MPN ...]             Mouser exact part: stock, price, Mouser part number
+  uv run python -I dk.py mouser-search "10uF 50V X7R 1206" [--all] [--grep REGEX]
+                                                          Mouser keyword search (50 results); in-stock unless --all;
+                                                          --grep filters on the description
 
 Credentials: DIGIKEY_CLIENT_ID / DIGIKEY_CLIENT_SECRET from the environment or ~/.config/secrets.env
 (a production app; a sandbox-only app gets 401 here). Mouser's key (MOUSER_SEARCH_API_KEY) lives in the same file.
@@ -18,7 +22,7 @@ import urllib.request
 API = "https://api.digikey.com"
 
 
-def creds():
+def creds_env():
     env = dict(os.environ)
     try:
         for line in open(os.path.expanduser("~/.config/secrets.env")):
@@ -28,6 +32,11 @@ def creds():
                 env.setdefault(k.strip(), v.strip().strip("\"'"))
     except OSError:
         pass
+    return env
+
+
+def creds():
+    env = creds_env()
     try:
         return env["DIGIKEY_CLIENT_ID"], env["DIGIKEY_CLIENT_SECRET"]
     except KeyError:
@@ -70,9 +79,42 @@ def show(p, params_re):
               f"stock {v.get('QuantityAvailableforPackageType') or 0}  min {v.get('MinimumOrderQuantity')}  1pc ${price}")
 
 
+def mouser(path, body):
+    key = creds_env().get("MOUSER_SEARCH_API_KEY") or sys.exit("MOUSER_SEARCH_API_KEY not found")
+    req = urllib.request.Request(f"https://api.mouser.com/api/v1/search/{path}?apiKey={key}",
+                                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    d = json.load(urllib.request.urlopen(req, timeout=30))
+    if d.get("Errors"):
+        print("Mouser errors:", d["Errors"])
+    return (d.get("SearchResults") or {}).get("Parts", [])
+
+
+def show_mouser(p):
+    breaks = ", ".join(f"{b['Quantity']}@{b['Price']}" for b in (p.get("PriceBreaks") or [])[:3])
+    print(f"== {p['ManufacturerPartNumber']} | {p.get('Manufacturer')} | {p.get('MouserPartNumber')} | "
+          f"stock {p.get('AvailabilityInStock') or 0} | min {p.get('Min')} | {breaks}")
+    print(f"   {p.get('Description', '')}")
+
+
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("pn", "search"):
+    if len(argv) < 2 or argv[0] not in ("pn", "search", "mouser", "mouser-search"):
         sys.exit(__doc__)
+    if argv[0] == "mouser":
+        for pn in argv[1:]:
+            parts = mouser("partnumber", {"SearchByPartRequest": {"mouserPartNumber": pn, "partSearchOptions": "Exact"}})
+            if not parts:
+                print(f"== {pn}: not carried by Mouser")
+            for p in parts:
+                show_mouser(p)
+        return
+    if argv[0] == "mouser-search":
+        grep = argv[argv.index("--grep") + 1] if "--grep" in argv else "."
+        kw = " ".join(a for a in argv[1:] if a not in ("--all", "--grep", grep))
+        opts = "" if "--all" in argv else "InStock"
+        for p in mouser("keyword", {"SearchByKeywordRequest": {"keyword": kw, "records": 50, "searchOptions": opts}}):
+            if re.search(grep, p.get("Description", ""), re.I):
+                show_mouser(p)
+        return
     opt = lambda name, default: argv[argv.index(name) + 1] if name in argv else default
     params_re = opt("--params", ".")
     skip = {"--all", "--limit", "--params", opt("--limit", None), opt("--params", None)}

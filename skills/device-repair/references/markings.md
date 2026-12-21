@@ -10,6 +10,7 @@ SMD markings identified in past repairs, any family. Add a row whenever a markin
 | E1K0 P25 | CYStech MTE1K0P25 (250 V P-FET) |
 | B198N15H | Wayon WMB198N15HG (150 V N-FET) |
 | 10T100 | 10 A 100 V Schottky |
+| S560 + Diodes logo + date code (PowerDI-5) | Diodes PDS560, 60 V 5 A Schottky [V]; HomePod gen 1 no-power diode, date code `1748K` = week 48 2017 |
 | F1M | 1 A 1000 V fast diode (RS1M class) |
 | 105J (black SMA) | bidirectional TVS on the PoE input, SMAJ58CA class [I] |
 | RG (SMB) | 58 V-class TVS [I] |
